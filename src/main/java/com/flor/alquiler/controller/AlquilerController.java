@@ -8,7 +8,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/alquileres")
-@CrossOrigin(origins = "*")
 public class AlquilerController {
 
 
