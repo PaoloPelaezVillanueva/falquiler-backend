@@ -2,6 +2,8 @@ package com.flor.alquiler.service;
 
 
 import com.flor.alquiler.entity.ReciboCliente;
+import com.flor.alquiler.entity.Cliente;
+import com.flor.alquiler.repository.ClienteRepository;
 import com.flor.alquiler.repository.ReciboClienteRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,11 +15,13 @@ public class ReciboClienteService {
 
 
     private final ReciboClienteRepository repository;
+    private final ClienteRepository clienteRepository;
 
 
-    public ReciboClienteService(ReciboClienteRepository repository){
+    public ReciboClienteService(ReciboClienteRepository repository, ClienteRepository clienteRepository){
 
         this.repository = repository;
+        this.clienteRepository = clienteRepository;
 
     }
 
@@ -32,6 +36,14 @@ public class ReciboClienteService {
 
 
     public ReciboCliente guardar(ReciboCliente recibo){
+        if (recibo.getCliente() == null || recibo.getCliente().getId() == null) {
+            throw new IllegalArgumentException("Selecciona un inquilino válido.");
+        }
+
+        Cliente cliente = clienteRepository.findById(recibo.getCliente().getId())
+                .orElseThrow(() -> new IllegalArgumentException("El inquilino seleccionado no existe."));
+        recibo.setCliente(cliente);
+
         ReciboCliente guardado = repository.save(recibo);
 
         // El número se asigna a partir del ID de la base de datos para evitar duplicados.
